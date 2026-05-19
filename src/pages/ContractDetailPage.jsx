@@ -18,21 +18,21 @@ export default function ContractDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (showLoader = true) => {
+    if (showLoader) setLoading(true);
     try { setContract(await contractService.getById(uuid)); }
     catch (e) { toastErr('Error', e.message); }
-    finally { setLoading(false); }
+    finally { if (showLoader) setLoading(false); }
   };
 
-  useEffect(() => { load(); }, [uuid]);
+  useEffect(() => { load(true); }, [uuid]);
 
   const handleAddClause = async (form) => {
     setSaving(true);
     try {
       await contractService.addClause(uuid, form);
       success('Cláusula agregada', `"${form.name}" añadida al contrato.`);
-      await load();
+      await load(false);
       setAddOpen(false);
     } catch (e) { toastErr('Error', e.message); }
     finally { setSaving(false); }
@@ -76,7 +76,7 @@ export default function ContractDetailPage() {
 
     htmlContent += `</div>`;
 
-    // Replace attributes
+    // 1. Reemplazar placeholders heredados de texto plano tipo {{Nombre}} si aún existen
     if (contract.attributes && contract.attributes.length > 0) {
       contract.attributes.forEach(attr => {
         if (attr.value) {
@@ -88,6 +88,33 @@ export default function ContractDetailPage() {
 
     const element = document.createElement('div');
     element.innerHTML = htmlContent;
+
+    // 2. Limpiar y formatear los nuevos inputs dinámicos e interactivos (.inline-attribute)
+    const inlineAttrs = element.querySelectorAll('.inline-attribute');
+    inlineAttrs.forEach(el => {
+      const valText = (el.getAttribute('data-value') || el.querySelector('.chip-val')?.textContent || '').trim();
+
+      if (valText) {
+        // Reemplazar el contenedor por el texto en negrita
+        const strong = document.createElement('strong');
+        strong.textContent = valText;
+        el.replaceWith(strong);
+      } else {
+        // Si está vacío, mostrar una línea subrayada con el nombre del atributo entre paréntesis
+        const attrName = el.getAttribute('data-attribute') || '______';
+        const emptyLine = document.createElement('span');
+        emptyLine.style.borderBottom = '1px solid #000';
+        emptyLine.style.padding = '0 10px';
+        emptyLine.style.margin = '0 4px';
+        emptyLine.style.fontStyle = 'italic';
+        emptyLine.textContent = `(${attrName})`;
+        el.replaceWith(emptyLine);
+      }
+    });
+
+    // 3. Remover cualquier residuo de cruces de eliminación
+    const deletes = element.querySelectorAll('.chip-delete');
+    deletes.forEach(d => d.remove());
 
     const opt = {
       margin: [20, 15, 20, 15],
@@ -108,55 +135,13 @@ export default function ContractDetailPage() {
     <div className="page-container anim-fade-in">
       <button className="back-btn" onClick={() => navigate('/contracts')}>← Volver a Contratos</button>
 
-      <div className="detail-hero">
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '2rem' }}>📑</span>
-              <h1 style={{ fontSize: '1.75rem' }}>#{contract.contractNumber}</h1>
-              <Badge label={contract.state || 'N/A'} />
-            </div>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <span className="card-chip">🏢 Cliente: {contract.clientId}</span>
-              {contract.supplierCustomerId && <span className="card-chip">🤝 Proveedor: {contract.supplierCustomerId}</span>}
-              <span className="card-chip">📜 {contract.clauses?.length || 0} cláusulas</span>
-              <span className="card-chip">🏷 {contract.attributes?.length || 0} atributos</span>
-            </div>
-            <div className="uuid-tag" style={{ marginTop: '0.75rem' }}>🔑 {contract.contractUUID}</div>
-          </div>
-          <div style={{ display: 'flex', gap: '0.75rem', flexDirection: 'column', alignItems: 'flex-end' }}>
-            <button className="btn" style={{ backgroundColor: 'var(--success-color)', color: '#fff' }} onClick={exportToPDF}>
-              📄 Descargar PDF
-            </button>
-            <button className="btn btn-ghost" onClick={() => setEditOpen(true)}>
-              ✏️ Editar Contrato
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {contract.attributes?.length > 0 && (
-        <div className="card" style={{ marginBottom: '2rem' }}>
-          <div className="section-title">
-            <h3>🏷 Atributos</h3>
-            <span className="count-chip">{contract.attributes.length}</span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.5rem' }}>
-            {contract.attributes.map((attr, i) => (
-              <div key={i} style={{ background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', borderRadius: '8px', padding: '0.625rem 1rem' }}>
-                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{attr.name}</div>
-                <div style={{ fontSize: '0.875rem', color: 'var(--text-primary)', marginTop: '0.2rem', fontWeight: 500 }}>{attr.value}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       <ClauseList
         clauses={contract.clauses || []}
         attributes={contract.attributes || []}
         onAddClause={handleAddClause}
         addLoading={saving}
+        onDownload={exportToPDF}
+        onRefresh={() => load(false)}
       />
 
       <ContractForm

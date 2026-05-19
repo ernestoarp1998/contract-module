@@ -3,7 +3,7 @@ import ClauseRichEditor from './ClauseRichEditor';
 import { useClauses } from '../../hooks/useClauses';
 import { useToast } from '../../context/ToastContext';
 
-export default function ClauseList({ clauses, attributes = [], onAddClause, addLoading }) {
+export default function ClauseList({ clauses, attributes = [], onAddClause, addLoading, onDownload, onRefresh }) {
   const { updateClause, deleteClause, loading: opLoading } = useClauses();
   const { success, error: toastErr } = useToast();
   const [localClauses, setLocalClauses] = useState(clauses || []);
@@ -44,6 +44,7 @@ export default function ClauseList({ clauses, attributes = [], onAddClause, addL
 
       success('Cambios Guardados', `Se actualizaron ${updates.length} cláusulas correctamente.`);
       setHasChanges(false);
+      if (onRefresh) await onRefresh();
     } catch (e) {
       toastErr('Error al guardar', e.message);
     } finally {
@@ -76,6 +77,7 @@ export default function ClauseList({ clauses, attributes = [], onAddClause, addL
 
     await deleteClause(uuid, name);
     setLocalClauses(prev => prev.filter(c => c.clauseUUID !== uuid));
+    if (onRefresh) await onRefresh();
   };
 
   const handleRenameSubmit = async (uuid, index, newName) => {
@@ -89,6 +91,7 @@ export default function ClauseList({ clauses, attributes = [], onAddClause, addL
       try {
         await updateClause(uuid, { ...orig, name: newName });
         setLocalClauses(prev => prev.map(c => c.clauseUUID === uuid ? { ...c, name: newName } : c));
+        if (onRefresh) await onRefresh();
       } catch (e) {
         toastErr("Error al renombrar", e.message);
       }
@@ -231,6 +234,7 @@ export default function ClauseList({ clauses, attributes = [], onAddClause, addL
             loading={addLoading || opLoading || savingAll}
             hasChanges={hasChanges}
             onHasChangesChange={setHasChanges}
+            onDownload={onDownload}
           />
         </div>
       </div>

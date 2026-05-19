@@ -51,7 +51,7 @@ export default function ContractForm({ isOpen, onClose, onSave, initial, loading
     const uuid = e.target.value;
     setSelectedTemplateUuid(uuid);
     if (!uuid) return;
-    
+
     try {
       const template = await templateService.getById(uuid);
       if (template) {
@@ -110,16 +110,16 @@ export default function ContractForm({ isOpen, onClose, onSave, initial, loading
             <span>Cargar desde Plantilla (Opcional)</span>
             {loadingTemplates && <span className="spinner spinner-xs" />}
           </label>
-          <select 
-            className="form-input" 
+          <select
+            className="form-input"
             style={{ padding: '0.5rem', fontSize: '0.9rem' }}
-            value={selectedTemplateUuid} 
+            value={selectedTemplateUuid}
             onChange={handleTemplateChange}
             disabled={templates.length === 0}
           >
             <option value="">
-              {templates.length === 0 
-                ? (form.clientId ? 'No hay plantillas para este cliente' : 'Ingresa un Client ID para ver plantillas') 
+              {templates.length === 0
+                ? (form.clientId ? 'No hay plantillas para este cliente' : 'Ingresa un Client ID para ver plantillas')
                 : 'Selecciona una plantilla para heredar sus cláusulas'}
             </option>
             {templates.map(t => (
@@ -133,14 +133,6 @@ export default function ContractForm({ isOpen, onClose, onSave, initial, loading
           )}
         </div>
       )}
-
-      <div className="form-group">
-        <label className="form-label">Atributos Personalizados</label>
-        <AttributeEditor
-          attributes={form.attributes}
-          onChange={(attrs) => setForm(f => ({ ...f, attributes: attrs }))}
-        />
-      </div>
     </Modal>
   );
 }

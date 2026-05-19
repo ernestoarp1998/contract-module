@@ -7,7 +7,6 @@ import Topbar   from './components/layout/Topbar';
 import Toast    from './components/common/Toast';
 
 import LoginPage           from './pages/LoginPage';
-import DashboardPage       from './pages/DashboardPage';
 import TemplatesPage       from './pages/TemplatesPage';
 import TemplateDetailPage  from './pages/TemplateDetailPage';
 import ContractsPage       from './pages/ContractsPage';
@@ -40,12 +39,11 @@ function AppShell() {
       <div className="main-content">
         <Topbar />
         <Routes>
-          <Route path="/dashboard"           element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
           <Route path="/templates"           element={<PrivateRoute><TemplatesPage /></PrivateRoute>} />
           <Route path="/templates/:uuid"     element={<PrivateRoute><TemplateDetailPage /></PrivateRoute>} />
           <Route path="/contracts"           element={<PrivateRoute><ContractsPage /></PrivateRoute>} />
           <Route path="/contracts/:uuid"     element={<PrivateRoute><ContractDetailPage /></PrivateRoute>} />
-          <Route path="*"                    element={<Navigate to="/dashboard" replace />} />
+          <Route path="*"                    element={<Navigate to="/contracts" replace />} />
         </Routes>
       </div>
     </div>

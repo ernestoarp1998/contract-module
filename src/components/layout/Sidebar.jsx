@@ -2,7 +2,6 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV = [
-  { to: '/dashboard',  icon: '🏠', label: 'Dashboard' },
   { to: '/templates',  icon: '📄', label: 'Templates' },
   { to: '/contracts',  icon: '📑', label: 'Contratos' },
 ];

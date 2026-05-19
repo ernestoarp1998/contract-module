@@ -7,7 +7,7 @@
   position: fixed;
   left: 0; top: 0; bottom: 0;
   width: var(--sidebar-width);
-  background: rgba(15, 22, 41, 0.95);
+  background: rgba(255, 255, 255, 0.95);
   border-right: 1px solid var(--border-glass);
   backdrop-filter: blur(20px);
   display: flex;
@@ -90,7 +90,7 @@
 /* === TOPBAR === */
 .topbar {
   height: 64px;
-  background: rgba(8, 12, 24, 0.8);
+  background: rgba(255, 255, 255, 0.8);
   border-bottom: 1px solid var(--border-glass);
   backdrop-filter: blur(12px);
   display: flex; align-items: center; justify-content: space-between;
@@ -121,7 +121,7 @@
 /* === MODAL === */
 .modal-overlay {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,0.65);
+  background: rgba(255,255,255,0.65);
   backdrop-filter: blur(6px);
   z-index: var(--z-modal);
   display: flex; align-items: center; justify-content: center;
@@ -130,7 +130,7 @@
 }
 
 .modal-box {
-  background: #111827;
+  background: #ffffff;
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-xl);
   width: 100%; max-width: 560px;
@@ -177,7 +177,7 @@
 
 .toast {
   pointer-events: all;
-  background: #1e293b;
+  background: #ffffff;
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
@@ -335,7 +335,7 @@
 .login-card {
   position: relative; z-index: 1;
   width: 100%; max-width: 440px;
-  background: rgba(17, 24, 39, 0.9);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-xl);
   padding: var(--space-10);

@@ -2,7 +2,6 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 const LABELS = {
-  '/dashboard': ['Dashboard'],
   '/templates': ['Templates'],
   '/contracts': ['Contratos'],
 };

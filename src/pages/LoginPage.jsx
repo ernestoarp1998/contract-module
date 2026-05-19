@@ -16,7 +16,7 @@ export default function LoginPage() {
     login(token.trim());
     if (clientId.trim()) updateClientId(clientId.trim());
     success('Conectado', 'Sesión iniciada correctamente.');
-    navigate('/dashboard');
+    navigate('/contracts');
   };
 
   return (
